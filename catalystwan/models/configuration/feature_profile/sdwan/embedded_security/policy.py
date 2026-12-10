@@ -19,6 +19,8 @@ HSLName = Literal[
     "server4",
 ]
 
+ResourceProfile = Literal["low", "medium", "high"]
+
 
 class HSLEntry(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
@@ -34,8 +36,12 @@ class HSLEntry(BaseModel):
 class AppHosting(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
     nat: Union[Global[bool], Variable]
-    database_url: Union[Global[bool], Variable] = Field(validation_alias="databaseUrl")
-    resource_profile: Union[Global[bool], Variable] = Field(validation_alias="resourceProfile")
+    database_url: Union[Global[bool], Variable] = Field(
+        serialization_alias="databaseUrl", validation_alias="databaseUrl"
+    )
+    resource_profile: Union[Global[ResourceProfile], Variable] = Field(
+        serialization_alias="resourceProfile", validation_alias="resourceProfile"
+    )
 
 
 class NetworkSettings(BaseModel):
