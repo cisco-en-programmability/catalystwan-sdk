@@ -30,6 +30,8 @@ jobs:
       - name: Set Up Poetry (abatilo) for >= 3.10
         if: matrix.python-version != '3.8' && matrix.python-version != '3.9'
         uses: abatilo/actions-poetry@e78f54a89cb052fff327414dd9ff010b5d2b4dbd # v3.0.1
+        env:
+          PIPX_HOME: ${{ runner.temp }}/pipx
         with:
           poetry-version: 2.1.3
       - name: Install dependencies
