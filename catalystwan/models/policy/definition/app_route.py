@@ -14,6 +14,8 @@ from catalystwan.models.common import (
     TLOCColor,
     TrafficCategory,
     TrafficTargetType,
+    case_insensitive_discriminator,
+    case_insensitive_literal,
 )
 from catalystwan.models.policy.policy_definition import (
     AppListEntry,
@@ -79,16 +81,23 @@ AppRoutePolicySequenceEntry = Annotated[
     ],
     Field(discriminator="field"),
 ]
+_AppRouteSequenceTypeLiteral = Literal["appRoute"]
+AppRouteSequenceType = Annotated[
+    _AppRouteSequenceTypeLiteral,
+    case_insensitive_literal(_AppRouteSequenceTypeLiteral),
+]
 
+_AppRoutePolicySequenceActionEntryUnion = Union[
+    BackupSlaPreferredColorAction,
+    CloudSaaSAction,
+    CountAction,
+    LogAction,
+    SlaClassAction,
+]
 AppRoutePolicySequenceActionEntry = Annotated[
-    Union[
-        BackupSlaPreferredColorAction,
-        CloudSaaSAction,
-        CountAction,
-        LogAction,
-        SlaClassAction,
-    ],
+    _AppRoutePolicySequenceActionEntryUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _AppRoutePolicySequenceActionEntryUnion),
 ]
 
 
@@ -97,7 +106,7 @@ class AppRoutePolicySequenceMatch(Match):
 
 
 class AppRoutePolicySequence(PolicyDefinitionSequenceBase):
-    sequence_type: Literal["appRoute"] = Field(
+    sequence_type: AppRouteSequenceType = Field(
         default="appRoute", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     match: AppRoutePolicySequenceMatch = AppRoutePolicySequenceMatch()

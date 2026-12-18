@@ -3,7 +3,22 @@
 import re
 from dataclasses import InitVar, dataclass, field
 from ipaddress import IPv4Interface, IPv4Network, IPv6Interface, IPv6Network
-from typing import Any, Dict, Iterator, List, Literal, Mapping, Optional, Sequence, Set, Tuple, Union, cast, get_args
+from typing import (
+    Any,
+    Dict,
+    Iterator,
+    List,
+    Literal,
+    Mapping,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+    Union,
+    cast,
+    get_args,
+    get_origin,
+)
 from uuid import UUID
 
 from annotated_types import Ge, Le
@@ -13,6 +28,21 @@ from pydantic import Field, NonNegativeInt, PlainSerializer, PositiveInt, Serial
 from pydantic.fields import FieldInfo
 from pydantic.functional_validators import BeforeValidator
 from typing_extensions import Annotated
+from typing_extensions import Literal as ExtensionsLiteral
+
+
+def case_insensitive_literal(literal_type: Any) -> BeforeValidator:
+    if get_origin(literal_type) not in (Literal, ExtensionsLiteral):
+        raise TypeError(f"Expected a Literal type, got {literal_type!r}")
+
+    lookup = {value.casefold(): value for value in get_args(literal_type) if isinstance(value, str)}
+
+    def normalize(value: Any) -> Any:
+        if isinstance(value, str):
+            return lookup.get(value.casefold(), value)
+        return value
+
+    return BeforeValidator(normalize)
 
 
 @dataclass()
@@ -367,8 +397,10 @@ IntRangeStr = Annotated[
     BeforeValidator(int_range_str_validator),
 ]
 
-AcceptDropActionType = Literal["accept", "drop"]
-AcceptRejectActionType = Literal["accept", "reject"]
+_AcceptDropActionType = Literal["accept", "drop"]
+AcceptDropActionType = Annotated[_AcceptDropActionType, case_insensitive_literal(_AcceptDropActionType)]
+_AcceptRejectActionType = Literal["accept", "reject"]
+AcceptRejectActionType = Annotated[_AcceptRejectActionType, case_insensitive_literal(_AcceptRejectActionType)]
 DeviceAccessProtocolPort = Literal[161, 22]
 
 DestinationRegion = Literal[
@@ -604,7 +636,7 @@ OriginProtocol = Literal[
     "incomplete",
 ]
 
-ServiceType = Literal[
+_ServiceType = Literal[
     "appqoe",
     "FW",
     "IDP",
@@ -615,8 +647,9 @@ ServiceType = Literal[
     "netsvc4",
     "netsvc5",
 ]
+ServiceType = Annotated[_ServiceType, case_insensitive_literal(_ServiceType)]
 
-ServiceChainNumber = Literal[
+_ServiceChainNumber = Literal[
     "SC1",
     "SC2",
     "SC3",
@@ -634,12 +667,7 @@ ServiceChainNumber = Literal[
     "SC15",
     "SC16",
 ]
-
-SequenceIpType = Literal[
-    "ipv4",
-    "ipv6",
-    "all",
-]
+ServiceChainNumber = Annotated[_ServiceChainNumber, case_insensitive_literal(_ServiceChainNumber)]
 
 TLOCActionType = Literal[
     "strict",
@@ -2074,3 +2102,37 @@ SpaceSeparatedServiceAreaList = Annotated[
 IntrusionPreventionSignatureSet = Literal["balanced", "connectivity", "security", "max-detect"]
 IntrusionPreventionInspectionMode = Literal["protection", "detection"]
 IntrusionPreventionLogLevel = Literal["emergency", "alert", "critical", "error", "warning", "notice", "info", "debug"]
+
+
+def case_insensitive_discriminator(field: str, union_type: Any) -> BeforeValidator:
+    """Normalize a tagged-union discriminator to its declared Literal spelling."""
+    if get_origin(union_type) is not Union:
+        raise TypeError(f"Expected a typing.Union, got {union_type!r}")
+
+    lookup: Dict[str, str] = {}
+
+    for model in get_args(union_type):
+        annotation = model.model_fields[field].annotation
+        if get_origin(annotation) not in (Literal, ExtensionsLiteral):
+            raise TypeError(f"{model.__name__}.{field} must be a Literal")
+
+        for canonical in get_args(annotation):
+            key = canonical.casefold()
+            previous = lookup.get(key)
+            if previous is not None and previous != canonical:
+                raise ValueError(f"Ambiguous case-insensitive discriminator: {previous!r}, {canonical!r}")
+            lookup[key] = canonical
+
+    def normalize(value: Any) -> Any:
+        if isinstance(value, Mapping):
+            tag = value.get(field)
+            canonical = lookup.get(tag.casefold()) if isinstance(tag, str) else None
+            if canonical is not None and canonical != tag:
+                return {**value, field: canonical}
+        return value
+
+    return BeforeValidator(normalize)
+
+
+_SequenceIpType = Literal["ipv4", "ipv6", "all"]
+SequenceIpType = Annotated[_SequenceIpType, case_insensitive_literal(_SequenceIpType)]

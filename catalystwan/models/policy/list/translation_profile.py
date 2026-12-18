@@ -3,11 +3,13 @@
 from typing import List, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from typing_extensions import Annotated
 
-from catalystwan.models.common import IntStr
+from catalystwan.models.common import IntStr, case_insensitive_literal
 from catalystwan.models.policy.policy_list import PolicyListBase, PolicyListId, PolicyListInfo
 
-CallType = Literal["called", "calling"]
+_CallTypeLiteral = Literal["called", "calling"]
+CallType = Annotated[_CallTypeLiteral, case_insensitive_literal(_CallTypeLiteral)]
 
 
 class TranslationProfileEntry(BaseModel):
@@ -20,7 +22,7 @@ class TranslationProfileEntry(BaseModel):
 
 class TranslationProfileList(PolicyListBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["translationProfile", "translationprofile"] = "translationProfile"
+    type: Literal["translationProfile"] = "translationProfile"
     entries: List[TranslationProfileEntry] = Field(default_factory=list)
 
 

@@ -5,12 +5,13 @@ from typing import List, Literal, Optional, Union
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from typing_extensions import Self
+from typing_extensions import Annotated, Self
 
 from catalystwan.models.common import (
     IntStr,
     SpaceSeparatedIPv4Networks,
     SpaceSeparatedIPv6Networks,
+    case_insensitive_literal,
     check_fields_exclusive,
 )
 from catalystwan.models.policy.policy_definition import (
@@ -52,9 +53,21 @@ class RuleBase(BaseModel):
         return int(self.order) < int(other.order)
 
 
+_IPv4RuleSequenceIpTypeLiteral = Literal[None, "ipv4"]
+IPv4RuleSequenceIpType = Annotated[
+    _IPv4RuleSequenceIpTypeLiteral,
+    case_insensitive_literal(_IPv4RuleSequenceIpTypeLiteral),
+]
+_IPv6RuleSequenceIpTypeLiteral = Literal["ipv6"]
+IPv6RuleSequenceIpType = Annotated[
+    _IPv6RuleSequenceIpTypeLiteral,
+    case_insensitive_literal(_IPv6RuleSequenceIpTypeLiteral),
+]
+
+
 class IPv4Rule(RuleBase):
     model_config = ConfigDict(populate_by_name=True)
-    sequence_ip_type: Literal[None, "ipv4"] = Field(
+    sequence_ip_type: IPv4RuleSequenceIpType = Field(
         default="ipv4", serialization_alias="sequenceIpType", validation_alias="sequenceIpType"
     )
     source_ip: Union[VariableName, SpaceSeparatedIPv4Networks, None] = Field(
@@ -136,7 +149,7 @@ class IPv4Rule(RuleBase):
 
 class IPv6Rule(RuleBase):
     model_config = ConfigDict(populate_by_name=True)
-    sequence_ip_type: Literal["ipv6"] = Field(
+    sequence_ip_type: IPv6RuleSequenceIpType = Field(
         default="ipv6", serialization_alias="sequenceIpType", validation_alias="sequenceIpType"
     )
     source_ipv6: Union[VariableName, SpaceSeparatedIPv6Networks, None] = Field(

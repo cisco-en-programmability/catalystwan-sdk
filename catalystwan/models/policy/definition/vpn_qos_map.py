@@ -34,7 +34,7 @@ class VPNQoSMapPolicyDefinition(BaseModel):
 
 class VPNQoSMapPolicy(PolicyDefinitionBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["vpnQosMap", "vpnQoSMap"] = "vpnQosMap"
+    type: Literal["vpnQosMap"] = "vpnQosMap"
     definition: VPNQoSMapPolicyDefinition
 
 

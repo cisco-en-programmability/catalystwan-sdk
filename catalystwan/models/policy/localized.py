@@ -4,22 +4,30 @@ from typing import Any, List, Literal, Optional, Union
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, model_validator
+from typing_extensions import Annotated
 
+from catalystwan.models.common import case_insensitive_literal
 from catalystwan.models.policy.policy import AssemblyItemBase, PolicyCreationPayload, PolicyDefinition, PolicyInfo
 
-LocalizedPolicySupportedItemType = Literal[
+_LocalizedPolicySupportedItemTypeLiteral = Literal[
     "qosMap",
     "rewriteRule",
     "vpnQosMap",
-    "vpnQoSMap",
     "acl",
     "aclv6",
-    "deviceaccesspolicy",
     "deviceAccessPolicy",
-    "deviceaccesspolicyv6",
     "deviceAccessPolicyv6",
     "vedgeRoute",
-    "vedgeroute",
+]
+
+LocalizedPolicySupportedItemType = Annotated[
+    _LocalizedPolicySupportedItemTypeLiteral,
+    case_insensitive_literal(_LocalizedPolicySupportedItemTypeLiteral),
+]
+_LocalizedPolicyTypeLiteral = Literal["feature", "cli"]
+LocalizedPolicyType = Annotated[
+    _LocalizedPolicyTypeLiteral,
+    case_insensitive_literal(_LocalizedPolicyTypeLiteral),
 ]
 
 
@@ -90,7 +98,7 @@ class LocalizedPolicy(PolicyCreationPayload):
         serialization_alias="policyDefinition",
         validation_alias="policyDefinition",
     )
-    policy_type: Literal["feature", "cli"] = Field(
+    policy_type: LocalizedPolicyType = Field(
         default="feature", serialization_alias="policyType", validation_alias="policyType"
     )
 

@@ -33,7 +33,7 @@ class PriIsdnPortPolicyDefinition(BaseModel):
 
 class PriIsdnPortPolicy(PolicyDefinitionBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["priIsdnPort", "priisdnport"] = "priIsdnPort"
+    type: Literal["priIsdnPort"] = "priIsdnPort"
     port_type: Optional[VoicePortType] = Field(
         default="voicePort", serialization_alias="portType", validation_alias="portType"
     )

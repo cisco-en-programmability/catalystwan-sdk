@@ -4,7 +4,9 @@ from typing import List, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
+from typing_extensions import Annotated
 
+from catalystwan.models.common import case_insensitive_literal
 from catalystwan.models.policy.policy_definition import (
     MediaProfileRef,
     PolicyDefinitionBase,
@@ -15,9 +17,15 @@ from catalystwan.models.policy.policy_definition import (
     VoicePortType,
 )
 
+_DialPeerDiscriminatorTypeLiteral = Literal["pots", "sip"]
+DialPeerDiscriminatorType = Annotated[
+    _DialPeerDiscriminatorTypeLiteral,
+    case_insensitive_literal(_DialPeerDiscriminatorTypeLiteral),
+]
+
 
 class DialPeerType(BaseModel):
-    type: Literal["pots", "sip"]
+    type: DialPeerDiscriminatorType
 
 
 class DialPeerPolicyDefinition(BaseModel):
@@ -45,7 +53,7 @@ class DialPeerPolicyDefinition(BaseModel):
 
 class DialPeerPolicy(PolicyDefinitionBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["dialPeer", "dialpeer"] = "dialPeer"
+    type: Literal["dialPeer"] = "dialPeer"
     port_type: Optional[VoicePortType] = Field(
         default="potsDialPeer", serialization_alias="portType", validation_alias="portType"
     )

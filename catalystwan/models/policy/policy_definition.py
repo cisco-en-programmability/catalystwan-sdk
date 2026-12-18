@@ -40,6 +40,8 @@ from catalystwan.models.common import (
     TLOCColor,
     TrafficCategory,
     TrafficTargetType,
+    case_insensitive_discriminator,
+    case_insensitive_literal,
     check_fields_exclusive,
     str_as_str_list,
 )
@@ -71,7 +73,7 @@ PathType = Literal[
 ]
 
 
-SequenceType = Literal[
+_SequenceTypeLiteral = Literal[
     "applicationFirewall",
     "data",
     "serviceChaining",
@@ -82,13 +84,13 @@ SequenceType = Literal[
     "route",
     "acl",
     "aclv6",
-    "deviceaccesspolicy",
-    "deviceaccesspolicyv6",
+    "deviceAccessPolicy",
+    "deviceAccessPolicyv6",
     "sslDecryption",
     "vedgeRoute",
-    "vedgeroute",
     "appRoute",
 ]
+SequenceType = Annotated[_SequenceTypeLiteral, case_insensitive_literal(_SequenceTypeLiteral)]
 
 
 Optimized = Literal[
@@ -102,12 +104,13 @@ MetricType = Literal["type1", "type2"]
 
 SlaNotMetAction = Literal["strict", "fallbackToBestPath"]
 
-VoicePortType = Literal[
+_VoicePortTypeLiteral = Literal[
     "potsDialPeer",
     "sipDialPeer",
     "srstPhone",
     "voicePort",
 ]
+VoicePortType = Annotated[_VoicePortTypeLiteral, case_insensitive_literal(_VoicePortTypeLiteral)]
 
 
 class Reference(BaseModel):
@@ -1284,33 +1287,35 @@ class ActionSet(BaseModel):
     parameter: List[ActionSetEntry] = Field(default_factory=list)
 
 
+_ActionEntryUnion = Union[
+    ActionSet,
+    AdvancedInspectionProfileAction,
+    BackupSlaPreferredColorAction,
+    CFlowDAction,
+    ClassMapAction,
+    CloudSaaSAction,
+    ConnectionEventsAction,
+    CountAction,
+    DREOptimizationAction,
+    ExportToAction,
+    FallBackToRoutingAction,
+    LogAction,
+    LossProtectionAction,
+    LossProtectionFECAction,
+    LossProtectionPacketDuplicationAction,
+    MirrorAction,
+    NATAction,
+    PolicerAction,
+    RedirectDNSAction,
+    SecureInternetGatewayAction,
+    ServiceNodeGroupAction,
+    SlaClassAction,
+    TCPOptimizationAction,
+]
 ActionEntry = Annotated[
-    Union[
-        ActionSet,
-        AdvancedInspectionProfileAction,
-        BackupSlaPreferredColorAction,
-        CFlowDAction,
-        ClassMapAction,
-        CloudSaaSAction,
-        ConnectionEventsAction,
-        CountAction,
-        DREOptimizationAction,
-        ExportToAction,
-        FallBackToRoutingAction,
-        LogAction,
-        LossProtectionAction,
-        LossProtectionFECAction,
-        LossProtectionPacketDuplicationAction,
-        MirrorAction,
-        NATAction,
-        PolicerAction,
-        RedirectDNSAction,
-        SecureInternetGatewayAction,
-        ServiceNodeGroupAction,
-        SlaClassAction,
-        TCPOptimizationAction,
-    ],
+    _ActionEntryUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _ActionEntryUnion),
 ]
 
 MatchEntry = Annotated[

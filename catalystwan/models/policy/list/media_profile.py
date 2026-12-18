@@ -5,7 +5,7 @@ from typing import List, Literal, Union
 from pydantic import BaseModel, ConfigDict, Field
 from typing_extensions import Annotated
 
-from catalystwan.models.common import IntStr, SpaceSeparatedMpDtmfList
+from catalystwan.models.common import IntStr, SpaceSeparatedMpDtmfList, case_insensitive_discriminator
 from catalystwan.models.policy.policy_list import PolicyListBase, PolicyListId, PolicyListInfo
 
 
@@ -22,17 +22,16 @@ class DtmfEntry(BaseModel):
     value: SpaceSeparatedMpDtmfList
 
 
+_AnyMediaProfileListEntryUnion = Union[CodecEntry, DtmfEntry]
 AnyMediaProfileListEntry = Annotated[
-    Union[
-        CodecEntry,
-        DtmfEntry,
-    ],
+    _AnyMediaProfileListEntryUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _AnyMediaProfileListEntryUnion),
 ]
 
 
 class MediaProfileList(PolicyListBase):
-    type: Literal["mediaProfile", "mediaprofile"] = "mediaProfile"
+    type: Literal["mediaProfile"] = "mediaProfile"
     entries: List[AnyMediaProfileListEntry] = Field(default_factory=list)
 
 

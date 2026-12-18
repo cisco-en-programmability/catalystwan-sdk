@@ -33,7 +33,7 @@ class FaxProtocolListEntry(BaseModel):
 
 class FaxProtocolList(PolicyListBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["faxProtocol", "faxprotocol"] = "faxProtocol"
+    type: Literal["faxProtocol"] = "faxProtocol"
     entries: List[FaxProtocolListEntry] = Field(default_factory=list)
 
 

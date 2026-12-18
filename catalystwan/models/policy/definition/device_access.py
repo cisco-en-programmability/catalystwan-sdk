@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import ConfigDict, Field
 from typing_extensions import Annotated
 
-from catalystwan.models.common import AcceptDropActionType, DeviceAccessProtocolPort
+from catalystwan.models.common import AcceptDropActionType, DeviceAccessProtocolPort, case_insensitive_literal
 from catalystwan.models.policy.policy_definition import (
     CountAction,
     DefinitionWithSequencesCommonBase,
@@ -38,6 +38,11 @@ DeviceAccessPolicySequenceMatchEntry = Annotated[
     ],
     Field(discriminator="field"),
 ]
+_DeviceAccessSequenceTypeLiteral = Literal["deviceAccessPolicy"]
+DeviceAccessSequenceType = Annotated[
+    _DeviceAccessSequenceTypeLiteral,
+    case_insensitive_literal(_DeviceAccessSequenceTypeLiteral),
+]
 
 DeviceAccessPolicySequenceActions = Any  # TODO
 
@@ -51,8 +56,8 @@ class DeviceAccessPolicySequenceMatch(Match):
 
 
 class DeviceAccessPolicySequence(PolicyDefinitionSequenceBase):
-    sequence_type: Literal["deviceaccesspolicy"] = Field(
-        default="deviceaccesspolicy", serialization_alias="sequenceType", validation_alias="sequenceType"
+    sequence_type: DeviceAccessSequenceType = Field(
+        default="deviceAccessPolicy", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     base_action: AcceptDropActionType = Field(
         default="accept", serialization_alias="baseAction", validation_alias="baseAction"

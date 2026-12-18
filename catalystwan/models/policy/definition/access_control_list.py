@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import ConfigDict, Field
 from typing_extensions import Annotated
 
-from catalystwan.models.common import IcmpMsgType
+from catalystwan.models.common import IcmpMsgType, case_insensitive_discriminator, case_insensitive_literal
 from catalystwan.models.policy.policy_definition import (
     AcceptDropActionType,
     ActionSet,
@@ -59,16 +59,17 @@ AclPolicySequenceMatchEntry = Annotated[
     ],
     Field(discriminator="field"),
 ]
+_AclPolicySequenceTypeLiteral = Literal["acl"]
+AclPolicySequenceType = Annotated[
+    _AclPolicySequenceTypeLiteral,
+    case_insensitive_literal(_AclPolicySequenceTypeLiteral),
+]
 
+_AclPolicySequenceActionsUnion = Union[CountAction, LogAction, MirrorAction, ClassMapAction, PolicerAction]
 AclPolicySequenceActions = Annotated[
-    Union[
-        CountAction,
-        LogAction,
-        MirrorAction,
-        ClassMapAction,
-        PolicerAction,
-    ],
+    _AclPolicySequenceActionsUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _AclPolicySequenceActionsUnion),
 ]
 
 
@@ -81,7 +82,7 @@ class AclPolicySequenceMatch(Match):
 
 
 class AclPolicySequence(PolicyDefinitionSequenceBase):
-    sequence_type: Literal["acl"] = Field(
+    sequence_type: AclPolicySequenceType = Field(
         default="acl", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     base_action: AcceptDropActionType = Field(

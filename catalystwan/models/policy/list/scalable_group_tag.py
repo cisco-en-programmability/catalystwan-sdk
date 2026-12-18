@@ -15,7 +15,7 @@ class ScalableGroupTagListEntry(BaseModel):
 
 
 class ScalableGroupTagList(PolicyListBase):
-    type: Literal["scalablegrouptag", "scalableGroupTag"] = "scalableGroupTag"
+    type: Literal["scalableGroupTag"] = "scalableGroupTag"
     entries: List[ScalableGroupTagListEntry] = Field(default_factory=list)
 
     def add_entry(self, sgt_name: str, tag: str) -> None:

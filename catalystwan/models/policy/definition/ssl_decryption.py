@@ -5,8 +5,9 @@ from typing import List, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
+from typing_extensions import Annotated
 
-from catalystwan.models.common import PolicyModeType, VpnId
+from catalystwan.models.common import PolicyModeType, VpnId, case_insensitive_literal
 from catalystwan.models.policy.policy_definition import (
     AppListEntry,
     DefinitionWithSequencesCommonBase,
@@ -32,13 +33,23 @@ UnspportedModeAction = Literal["drop", "no-decrypt"]
 CertificateRevocation = Literal["none", "ocsp"]
 FailureMode = Literal["close", "open"]
 KeyModulus = Literal["1024", "2048", "4096"]
-EcKeyType = Literal["P256", "P384", "P521"]
+_EcKeyTypeLiteral = Literal["P256", "P384", "P521"]
+EcKeyType = Annotated[_EcKeyTypeLiteral, case_insensitive_literal(_EcKeyTypeLiteral)]
 TlsVersion = Literal["TLSv1", "TLSv1.1", "TLSv1.2"]
 CaTpLabel = Literal["PROXY-SIGNING-CA"]
 StrBool = Literal["false", "true"]
 
 
-SslSecurityPolicyBaseActionType = Literal["decrypt", "doNotDecrypt", "noIntent"]
+_SslSecurityPolicyBaseActionTypeLiteral = Literal["decrypt", "doNotDecrypt", "noIntent"]
+SslSecurityPolicyBaseActionType = Annotated[
+    _SslSecurityPolicyBaseActionTypeLiteral,
+    case_insensitive_literal(_SslSecurityPolicyBaseActionTypeLiteral),
+]
+_SslDecryptionSequenceTypeLiteral = Literal["sslDecryption"]
+SslDecryptionSequenceType = Annotated[
+    _SslDecryptionSequenceTypeLiteral,
+    case_insensitive_literal(_SslDecryptionSequenceTypeLiteral),
+]
 
 
 class ControlPolicyBaseAction(PolicyActionBase):
@@ -68,7 +79,7 @@ class NetworkDecryptionRuleSequenceMatch(Match):
 
 class NetworkDecryptionRuleSequence(PolicyDefinitionSequenceBase):
     model_config = ConfigDict(populate_by_name=True)
-    sequence_type: Literal["sslDecryption"] = Field(
+    sequence_type: SslDecryptionSequenceType = Field(
         default="sslDecryption", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     base_action: SslSecurityPolicyBaseActionType = Field(

@@ -18,6 +18,8 @@ from catalystwan.models.common import (
     ServiceType,
     TLOCColor,
     TrafficTargetType,
+    case_insensitive_discriminator,
+    case_insensitive_literal,
 )
 from catalystwan.models.policy.policy_definition import (
     ActionSet,
@@ -113,24 +115,27 @@ TrafficDataPolicySequenceEntry = Annotated[
     Field(discriminator="field"),
 ]
 
+
+_TrafficDataPolicySequenceActionUnion = Union[
+    ActionSet,
+    CFlowDAction,
+    CountAction,
+    DREOptimizationAction,
+    FallBackToRoutingAction,
+    LogAction,
+    LossProtectionAction,
+    LossProtectionFECAction,
+    LossProtectionPacketDuplicationAction,
+    NATAction,
+    RedirectDNSAction,
+    SecureInternetGatewayAction,
+    ServiceNodeGroupAction,
+    TCPOptimizationAction,
+]
 TrafficDataPolicySequenceActionEntry = Annotated[
-    Union[
-        ActionSet,
-        CFlowDAction,
-        CountAction,
-        DREOptimizationAction,
-        FallBackToRoutingAction,
-        LogAction,
-        LossProtectionAction,
-        LossProtectionFECAction,
-        LossProtectionPacketDuplicationAction,
-        NATAction,
-        RedirectDNSAction,
-        SecureInternetGatewayAction,
-        ServiceNodeGroupAction,
-        TCPOptimizationAction,
-    ],
+    _TrafficDataPolicySequenceActionUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _TrafficDataPolicySequenceActionUnion),
 ]
 
 
@@ -142,8 +147,21 @@ class TrafficDataPolicySequenceMatch(Match):
     entries: List[TrafficDataPolicySequenceEntry] = []
 
 
+_TrafficDataPolicySequenceTypeLiteral = Literal[
+    "applicationFirewall",
+    "qos",
+    "serviceChaining",
+    "trafficEngineering",
+    "data",
+]
+TrafficDataPolicySequenceType = Annotated[
+    _TrafficDataPolicySequenceTypeLiteral,
+    case_insensitive_literal(_TrafficDataPolicySequenceTypeLiteral),
+]
+
+
 class TrafficDataPolicySequence(PolicyDefinitionSequenceBase):
-    sequence_type: Literal["applicationFirewall", "qos", "serviceChaining", "trafficEngineering", "data"] = Field(
+    sequence_type: TrafficDataPolicySequenceType = Field(
         default="data", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     base_action: AcceptDropActionType = Field(serialization_alias="baseAction", validation_alias="baseAction")

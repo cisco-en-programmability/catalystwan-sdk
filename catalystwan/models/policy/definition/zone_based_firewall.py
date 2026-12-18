@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from typing_extensions import Annotated
 
-from catalystwan.models.common import PolicyModeType
+from catalystwan.models.common import PolicyModeType, case_insensitive_discriminator, case_insensitive_literal
 from catalystwan.models.misc.application_protocols import ApplicationProtocol
 from catalystwan.models.policy.policy_definition import (
     AdvancedInspectionProfileAction,
@@ -99,16 +99,23 @@ ZoneBasedFWPolicySequenceEntryWithRuleSets = Annotated[
     Field(discriminator="field"),
 ]
 
+_ZoneBasedFWPolicyActionsUnion = Union[AdvancedInspectionProfileAction, ConnectionEventsAction, LogAction]
 ZoneBasedFWPolicyActions = Annotated[
-    Union[
-        AdvancedInspectionProfileAction,
-        ConnectionEventsAction,
-        LogAction,
-    ],
+    _ZoneBasedFWPolicyActionsUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _ZoneBasedFWPolicyActionsUnion),
 ]
 
-ZoneBasedFirewallDefaultActionType = Literal["drop", "pass"]
+_ZoneBasedFirewallDefaultActionTypeLiteral = Literal["drop", "pass"]
+ZoneBasedFirewallDefaultActionType = Annotated[
+    _ZoneBasedFirewallDefaultActionTypeLiteral,
+    case_insensitive_literal(_ZoneBasedFirewallDefaultActionTypeLiteral),
+]
+_ZoneBasedFWSequenceTypeLiteral = Literal["zoneBasedFW"]
+ZoneBasedFWSequenceType = Annotated[
+    _ZoneBasedFWSequenceTypeLiteral,
+    case_insensitive_literal(_ZoneBasedFWSequenceTypeLiteral),
+]
 ZoneBasedFirewallBaseActionType = Literal["drop", "pass", "inspect"]
 
 
@@ -121,7 +128,7 @@ class ZoneBasedFWPolicyMatches(Match):
 
 
 class ZoneBasedFWPolicySequenceWithRuleSets(PolicyDefinitionSequenceBase):
-    sequence_type: Literal["zoneBasedFW"] = Field(
+    sequence_type: ZoneBasedFWSequenceType = Field(
         default="zoneBasedFW", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     match: ZoneBasedFWPolicyMatches
@@ -139,7 +146,7 @@ class ZoneBasedFWPolicySequenceWithRuleSets(PolicyDefinitionSequenceBase):
 
 
 class ZoneBasedFWPolicySequence(PolicyDefinitionSequenceBase):
-    sequence_type: Literal["zoneBasedFW"] = Field(
+    sequence_type: ZoneBasedFWSequenceType = Field(
         default="zoneBasedFW", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     match: ZoneBasedFWPolicyMatches

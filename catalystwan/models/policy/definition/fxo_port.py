@@ -48,7 +48,7 @@ class FxoPortPolicyDefinition(BaseModel):
 
 class FxoPortPolicy(PolicyDefinitionBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["fxoPort", "fxoport"] = "fxoPort"
+    type: Literal["fxoPort"] = "fxoPort"
     port_type: Optional[VoicePortType] = Field(
         default="voicePort", serialization_alias="portType", validation_alias="portType"
     )

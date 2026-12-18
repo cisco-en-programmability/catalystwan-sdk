@@ -22,7 +22,7 @@ class SrstPhoneProfilePolicyDefinition(BaseModel):
 
 class SrstPhoneProfilePolicy(PolicyDefinitionBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["srstPhoneProfile", "srstphoneprofile"] = "srstPhoneProfile"
+    type: Literal["srstPhoneProfile"] = "srstPhoneProfile"
     port_type: Optional[VoicePortType] = Field(
         default="srstPhone", serialization_alias="portType", validation_alias="portType"
     )
