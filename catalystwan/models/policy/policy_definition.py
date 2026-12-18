@@ -40,6 +40,7 @@ from catalystwan.models.common import (
     TLOCColor,
     TrafficCategory,
     TrafficTargetType,
+    case_insensitive_discriminator,
     check_fields_exclusive,
     str_as_str_list,
 )
@@ -1284,33 +1285,35 @@ class ActionSet(BaseModel):
     parameter: List[ActionSetEntry] = Field(default_factory=list)
 
 
+_ActionEntryUnion = Union[
+    ActionSet,
+    AdvancedInspectionProfileAction,
+    BackupSlaPreferredColorAction,
+    CFlowDAction,
+    ClassMapAction,
+    CloudSaaSAction,
+    ConnectionEventsAction,
+    CountAction,
+    DREOptimizationAction,
+    ExportToAction,
+    FallBackToRoutingAction,
+    LogAction,
+    LossProtectionAction,
+    LossProtectionFECAction,
+    LossProtectionPacketDuplicationAction,
+    MirrorAction,
+    NATAction,
+    PolicerAction,
+    RedirectDNSAction,
+    SecureInternetGatewayAction,
+    ServiceNodeGroupAction,
+    SlaClassAction,
+    TCPOptimizationAction,
+]
 ActionEntry = Annotated[
-    Union[
-        ActionSet,
-        AdvancedInspectionProfileAction,
-        BackupSlaPreferredColorAction,
-        CFlowDAction,
-        ClassMapAction,
-        CloudSaaSAction,
-        ConnectionEventsAction,
-        CountAction,
-        DREOptimizationAction,
-        ExportToAction,
-        FallBackToRoutingAction,
-        LogAction,
-        LossProtectionAction,
-        LossProtectionFECAction,
-        LossProtectionPacketDuplicationAction,
-        MirrorAction,
-        NATAction,
-        PolicerAction,
-        RedirectDNSAction,
-        SecureInternetGatewayAction,
-        ServiceNodeGroupAction,
-        SlaClassAction,
-        TCPOptimizationAction,
-    ],
+    _ActionEntryUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _ActionEntryUnion),
 ]
 
 MatchEntry = Annotated[

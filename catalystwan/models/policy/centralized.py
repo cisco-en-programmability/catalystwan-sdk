@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing_extensions import Annotated
 
+from catalystwan.models.common import case_insensitive_discriminator
 from catalystwan.models.policy.policy import (
     AssemblyItemBase,
     PolicyCreationPayload,
@@ -26,8 +27,6 @@ ControlDirection = Literal[
     "in",
     "out",
 ]
-
-AppRouteItemType = Literal["approute", "appRoute"]
 
 
 def assert_feature_defintion(definition: Any) -> "CentralizedPolicyDefinition":
@@ -79,12 +78,10 @@ class ControlPolicyItem(AssemblyItemBase):
         self.entries.append(entry)
 
     @overload
-    def assign_to_inbound_regions(self, *, region_ids: List[int]) -> None:
-        ...
+    def assign_to_inbound_regions(self, *, region_ids: List[int]) -> None: ...
 
     @overload
-    def assign_to_inbound_regions(self, *, region_lists: List[UUID]) -> None:
-        ...
+    def assign_to_inbound_regions(self, *, region_lists: List[UUID]) -> None: ...
 
     def assign_to_inbound_regions(
         self, *, region_ids: Optional[List[int]] = None, region_lists: Optional[List[UUID]] = None
@@ -94,12 +91,10 @@ class ControlPolicyItem(AssemblyItemBase):
         self.entries.append(entry)
 
     @overload
-    def assign_to_outbound_regions(self, *, region_ids: List[int]) -> None:
-        ...
+    def assign_to_outbound_regions(self, *, region_ids: List[int]) -> None: ...
 
     @overload
-    def assign_to_outbound_regions(self, *, region_lists: List[UUID]) -> None:
-        ...
+    def assign_to_outbound_regions(self, *, region_lists: List[UUID]) -> None: ...
 
     def assign_to_outbound_regions(
         self, *, region_ids: Optional[List[int]] = None, region_lists: Optional[List[UUID]] = None
@@ -120,8 +115,7 @@ class TrafficDataPolicyItem(AssemblyItemBase):
         direction: TrafficDataDirection = "service",
         *,
         site_lists: List[UUID],
-    ) -> None:
-        ...
+    ) -> None: ...
 
     @overload
     def assign_to(
@@ -130,8 +124,7 @@ class TrafficDataPolicyItem(AssemblyItemBase):
         direction: TrafficDataDirection = "service",
         *,
         region_lists: List[UUID],
-    ) -> None:
-        ...
+    ) -> None: ...
 
     @overload
     def assign_to(
@@ -140,8 +133,7 @@ class TrafficDataPolicyItem(AssemblyItemBase):
         direction: TrafficDataDirection = "service",
         *,
         region_ids: List[int],
-    ) -> None:
-        ...
+    ) -> None: ...
 
     def assign_to(
         self,
@@ -171,7 +163,7 @@ class MeshPolicyItem(AssemblyItemBase):
 
 
 class AppRoutePolicyItem(AssemblyItemBase):
-    type: AppRouteItemType = "appRoute"
+    type: Literal["appRoute"] = "appRoute"
     entries: List[DataApplicationEntry] = []
 
 
@@ -183,17 +175,19 @@ class VpnMembershipGroupPolicyItem(AssemblyItemBase):
     type: Literal["vpnMembershipGroup"] = "vpnMembershipGroup"
 
 
+_AnyAssemblyItemUnion = Union[
+    TrafficDataPolicyItem,
+    ControlPolicyItem,
+    MeshPolicyItem,
+    HubAndSpokePolicyItem,
+    AppRoutePolicyItem,
+    CFlowDPolicyItem,
+    VpnMembershipGroupPolicyItem,
+]
 AnyAssemblyItem = Annotated[
-    Union[
-        TrafficDataPolicyItem,
-        ControlPolicyItem,
-        MeshPolicyItem,
-        HubAndSpokePolicyItem,
-        AppRoutePolicyItem,
-        CFlowDPolicyItem,
-        VpnMembershipGroupPolicyItem,
-    ],
+    _AnyAssemblyItemUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _AnyAssemblyItemUnion),
 ]
 
 

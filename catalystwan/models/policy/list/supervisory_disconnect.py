@@ -50,7 +50,7 @@ SupervisoryDisconnectListEntry = Annotated[Union[DualToneModeEntry, CustomModeEn
 
 class SupervisoryDisconnectList(PolicyListBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["supervisoryDisc", "supervisorydisc"] = "supervisoryDisc"
+    type: Literal["supervisoryDisc"] = "supervisoryDisc"
     entries: List[SupervisoryDisconnectListEntry] = Field(default_factory=list)
 
 

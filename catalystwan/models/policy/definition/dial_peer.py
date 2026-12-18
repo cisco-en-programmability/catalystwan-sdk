@@ -45,7 +45,7 @@ class DialPeerPolicyDefinition(BaseModel):
 
 class DialPeerPolicy(PolicyDefinitionBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["dialPeer", "dialpeer"] = "dialPeer"
+    type: Literal["dialPeer"] = "dialPeer"
     port_type: Optional[VoicePortType] = Field(
         default="potsDialPeer", serialization_alias="portType", validation_alias="portType"
     )

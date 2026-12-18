@@ -7,7 +7,13 @@ from uuid import UUID
 from pydantic import ConfigDict, Field
 from typing_extensions import Annotated
 
-from catalystwan.models.common import AcceptRejectActionType, EncapType, SequenceIpType, TLOCColor
+from catalystwan.models.common import (
+    AcceptRejectActionType,
+    EncapType,
+    SequenceIpType,
+    TLOCColor,
+    case_insensitive_discriminator,
+)
 from catalystwan.models.policy.policy_definition import (
     ActionSet,
     AffinityEntry,
@@ -104,12 +110,11 @@ AnyControlPolicyTLOCSequenceMatchEntry = Annotated[
     Field(discriminator="field"),
 ]
 
+_ControlPolicyRouteSequenceActionsUnion = Union[ActionSet, ExportToAction]
 ControlPolicyRouteSequenceActions = Annotated[
-    Union[
-        ActionSet,
-        ExportToAction,
-    ],
+    _ControlPolicyRouteSequenceActionsUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _ControlPolicyRouteSequenceActionsUnion),
 ]
 ControlPolicyTLOCSequenceActions = ActionSet
 
@@ -213,14 +218,12 @@ class ControlPolicyRouteSequence(PolicyDefinitionSequenceBase):
         self._insert_action_in_set(PreferenceEntry(value=str(preference)))
 
     @overload
-    def associate_service_action(self, service_type: ServiceType, vpn: int, *, tloc_list_id: UUID) -> None:
-        ...
+    def associate_service_action(self, service_type: ServiceType, vpn: int, *, tloc_list_id: UUID) -> None: ...
 
     @overload
     def associate_service_action(
         self, service_type: ServiceType, vpn: int, *, ip: IPv4Address, color: TLOCColor, encap: EncapType
-    ) -> None:
-        ...
+    ) -> None: ...
 
     @accept_action
     def associate_service_action(

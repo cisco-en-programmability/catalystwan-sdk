@@ -14,6 +14,7 @@ from catalystwan.models.common import (
     TLOCColor,
     TrafficCategory,
     TrafficTargetType,
+    case_insensitive_discriminator,
 )
 from catalystwan.models.policy.policy_definition import (
     AppListEntry,
@@ -80,15 +81,17 @@ AppRoutePolicySequenceEntry = Annotated[
     Field(discriminator="field"),
 ]
 
+_AppRoutePolicySequenceActionEntryUnion = Union[
+    BackupSlaPreferredColorAction,
+    CloudSaaSAction,
+    CountAction,
+    LogAction,
+    SlaClassAction,
+]
 AppRoutePolicySequenceActionEntry = Annotated[
-    Union[
-        BackupSlaPreferredColorAction,
-        CloudSaaSAction,
-        CountAction,
-        LogAction,
-        SlaClassAction,
-    ],
+    _AppRoutePolicySequenceActionEntryUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _AppRoutePolicySequenceActionEntryUnion),
 ]
 
 

@@ -17,7 +17,7 @@ class TranslationRulesEntry(BaseModel):
 
 class TranslationRulesList(PolicyListBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["translationRules", "translationrules"] = "translationRules"
+    type: Literal["translationRules"] = "translationRules"
     entries: List[TranslationRulesEntry] = Field(default_factory=list)
 
 

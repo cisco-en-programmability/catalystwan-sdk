@@ -118,7 +118,7 @@ class DnsSecurityDefinition(BaseModel):
 
 
 class DnsSecurityPolicy(PolicyDefinitionBase):
-    type: Literal["DNSSecurity", "dnsSecurity"] = "DNSSecurity"
+    type: Literal["dnsSecurity"] = "dnsSecurity"
     definition: DnsSecurityDefinition
 
 

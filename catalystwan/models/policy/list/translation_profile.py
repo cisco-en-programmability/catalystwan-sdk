@@ -20,7 +20,7 @@ class TranslationProfileEntry(BaseModel):
 
 class TranslationProfileList(PolicyListBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["translationProfile", "translationprofile"] = "translationProfile"
+    type: Literal["translationProfile"] = "translationProfile"
     entries: List[TranslationProfileEntry] = Field(default_factory=list)
 
 

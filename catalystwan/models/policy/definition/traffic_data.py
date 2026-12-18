@@ -18,6 +18,7 @@ from catalystwan.models.common import (
     ServiceType,
     TLOCColor,
     TrafficTargetType,
+    case_insensitive_discriminator,
 )
 from catalystwan.models.policy.policy_definition import (
     ActionSet,
@@ -113,24 +114,27 @@ TrafficDataPolicySequenceEntry = Annotated[
     Field(discriminator="field"),
 ]
 
+
+_TrafficDataPolicySequenceActionUnion = Union[
+    ActionSet,
+    CFlowDAction,
+    CountAction,
+    DREOptimizationAction,
+    FallBackToRoutingAction,
+    LogAction,
+    LossProtectionAction,
+    LossProtectionFECAction,
+    LossProtectionPacketDuplicationAction,
+    NATAction,
+    RedirectDNSAction,
+    SecureInternetGatewayAction,
+    ServiceNodeGroupAction,
+    TCPOptimizationAction,
+]
 TrafficDataPolicySequenceActionEntry = Annotated[
-    Union[
-        ActionSet,
-        CFlowDAction,
-        CountAction,
-        DREOptimizationAction,
-        FallBackToRoutingAction,
-        LogAction,
-        LossProtectionAction,
-        LossProtectionFECAction,
-        LossProtectionPacketDuplicationAction,
-        NATAction,
-        RedirectDNSAction,
-        SecureInternetGatewayAction,
-        ServiceNodeGroupAction,
-        TCPOptimizationAction,
-    ],
+    _TrafficDataPolicySequenceActionUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _TrafficDataPolicySequenceActionUnion),
 ]
 
 

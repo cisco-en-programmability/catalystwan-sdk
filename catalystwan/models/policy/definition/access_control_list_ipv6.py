@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import ConfigDict, Field
 from typing_extensions import Annotated
 
-from catalystwan.models.common import AcceptDropActionType
+from catalystwan.models.common import AcceptDropActionType, case_insensitive_discriminator
 from catalystwan.models.policy.policy_definition import (
     ActionSet,
     ClassMapAction,
@@ -57,15 +57,11 @@ AclIPv6PolicySequenceMatchEntry = Annotated[
     Field(discriminator="field"),
 ]
 
+_AclIPv6PolicySequenceActionsUnion = Union[CountAction, LogAction, MirrorAction, ClassMapAction, PolicerAction]
 AclIPv6PolicySequenceActions = Annotated[
-    Union[
-        CountAction,
-        LogAction,
-        MirrorAction,
-        ClassMapAction,
-        PolicerAction,
-    ],
+    _AclIPv6PolicySequenceActionsUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _AclIPv6PolicySequenceActionsUnion),
 ]
 
 

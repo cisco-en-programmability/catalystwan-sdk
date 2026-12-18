@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from typing_extensions import Annotated
 
-from catalystwan.models.common import PolicyModeType
+from catalystwan.models.common import PolicyModeType, case_insensitive_discriminator
 from catalystwan.models.misc.application_protocols import ApplicationProtocol
 from catalystwan.models.policy.policy_definition import (
     AdvancedInspectionProfileAction,
@@ -99,13 +99,11 @@ ZoneBasedFWPolicySequenceEntryWithRuleSets = Annotated[
     Field(discriminator="field"),
 ]
 
+_ZoneBasedFWPolicyActionsUnion = Union[AdvancedInspectionProfileAction, ConnectionEventsAction, LogAction]
 ZoneBasedFWPolicyActions = Annotated[
-    Union[
-        AdvancedInspectionProfileAction,
-        ConnectionEventsAction,
-        LogAction,
-    ],
+    _ZoneBasedFWPolicyActionsUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _ZoneBasedFWPolicyActionsUnion),
 ]
 
 ZoneBasedFirewallDefaultActionType = Literal["drop", "pass"]

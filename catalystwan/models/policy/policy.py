@@ -39,7 +39,7 @@ class NGFirewallAssemblyItem(AssemblyItemBase):
 
 
 class DNSSecurityAssemblyItem(AssemblyItemBase):
-    type: Literal["DNSSecurity", "dnsSecurity"] = "DNSSecurity"
+    type: Literal["dnsSecurity"] = "dnsSecurity"
 
 
 class IntrusionPreventionAssemblyItem(AssemblyItemBase):

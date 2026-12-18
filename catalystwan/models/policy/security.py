@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, IPvAnyAddress, RootModel, field_validator
 from typing_extensions import Annotated
 
+from catalystwan.models.common import case_insensitive_discriminator
 from catalystwan.models.policy.policy import (
     AdvancedInspectionProfileAssemblyItem,
     AdvancedMalwareProtectionAssemblyItem,
@@ -30,26 +31,30 @@ def set_default_policy_mode_if_missing(values: Any):
     return values
 
 
+_SecurityPolicyAssemblyItemUnion = Union[
+    AdvancedMalwareProtectionAssemblyItem,
+    DNSSecurityAssemblyItem,
+    IntrusionPreventionAssemblyItem,
+    SSLDecryptionAssemblyItem,
+    URLFilteringAssemblyItem,
+    ZoneBasedFWAssemblyItem,
+]
 SecurityPolicyAssemblyItem = Annotated[
-    Union[
-        AdvancedMalwareProtectionAssemblyItem,
-        DNSSecurityAssemblyItem,
-        IntrusionPreventionAssemblyItem,
-        SSLDecryptionAssemblyItem,
-        URLFilteringAssemblyItem,
-        ZoneBasedFWAssemblyItem,
-    ],
+    _SecurityPolicyAssemblyItemUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _SecurityPolicyAssemblyItemUnion),
 ]
 
+_UnifiedSecurityPolicyAssemblyItemUnion = Union[
+    AdvancedInspectionProfileAssemblyItem,
+    DNSSecurityAssemblyItem,
+    NGFirewallAssemblyItem,
+    SSLDecryptionAssemblyItem,
+]
 UnifiedSecurityPolicyAssemblyItem = Annotated[
-    Union[
-        AdvancedInspectionProfileAssemblyItem,
-        DNSSecurityAssemblyItem,
-        NGFirewallAssemblyItem,
-        SSLDecryptionAssemblyItem,
-    ],
+    _UnifiedSecurityPolicyAssemblyItemUnion,
     Field(discriminator="type"),
+    case_insensitive_discriminator("type", _UnifiedSecurityPolicyAssemblyItemUnion),
 ]
 
 FailureMode = Literal[

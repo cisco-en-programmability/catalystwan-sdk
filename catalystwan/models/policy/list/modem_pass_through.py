@@ -15,7 +15,7 @@ class ModemPassThroughListEntry(BaseModel):
 
 class ModemPassThroughList(PolicyListBase):
     model_config = ConfigDict(populate_by_name=True)
-    type: Literal["modemPassthrough", "modempassthrough"] = "modemPassthrough"
+    type: Literal["modemPassthrough"] = "modemPassthrough"
     entries: List[ModemPassThroughListEntry] = Field(default_factory=list, max_length=1)
 
 
