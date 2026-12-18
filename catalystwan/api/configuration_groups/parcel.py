@@ -13,12 +13,18 @@ from pydantic import (
     model_serializer,
 )
 from pydantic.alias_generators import to_camel
-from typing_extensions import get_origin
+from typing_extensions import Annotated, get_args, get_origin
 
 from catalystwan.exceptions import CatalystwanException
 from catalystwan.models.common import VersionedField
 
 T = TypeVar("T")
+
+
+def _is_literal_type(type_: Any) -> bool:
+    while get_origin(type_) is Annotated:
+        type_ = get_args(type_)[0]
+    return get_origin(type_) is Literal
 
 
 class _ParcelEntry(BaseModel):
@@ -156,7 +162,7 @@ def as_global(value: Any, generic_alias: Any = None):
                 return Global[List](value=list())  # type: ignore
             return Global[List[type(value[0])]](value=value)  # type: ignore
         return Global[type(value)](value=value)  # type: ignore
-    elif get_origin(generic_alias) is Literal:
+    elif _is_literal_type(generic_alias):
         return Global[generic_alias](value=value)  # type: ignore
     raise TypeError(
         f"Inappropriate type origin: {generic_alias} {get_origin(generic_alias)} for argument generic_alias"
@@ -195,7 +201,7 @@ def as_default(value: Any, generic_alias: Any = None):
                 return Default[List](value=list())  # type: ignore
             return Default[List[type(value[0])]](value=value)  # type: ignore
         return Default[type(value)](value=value)  # type: ignore
-    elif get_origin(generic_alias) is Literal:
+    elif _is_literal_type(generic_alias):
         return Default[generic_alias](value=value)  # type: ignore
     raise TypeError(
         f"Inappropriate type origin: {generic_alias} {get_origin(generic_alias)} for argument generic_alias"

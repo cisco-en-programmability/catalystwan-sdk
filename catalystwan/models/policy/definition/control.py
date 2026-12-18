@@ -322,9 +322,11 @@ class ControlPolicyTLOCSequence(PolicyDefinitionSequenceBase):
         self._insert_action_in_set(AffinityEntry(value=str(affinity)))
 
 
+_AnyControlPolicySequenceUnion = Union[ControlPolicyRouteSequence, ControlPolicyTLOCSequence]
 AnyControlPolicySequence = Annotated[
-    Union[ControlPolicyRouteSequence, ControlPolicyTLOCSequence],
+    _AnyControlPolicySequenceUnion,
     Field(discriminator="sequence_type"),
+    case_insensitive_discriminator("sequence_type", _AnyControlPolicySequenceUnion),
 ]
 
 

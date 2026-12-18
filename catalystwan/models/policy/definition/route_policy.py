@@ -5,8 +5,9 @@ from typing import List, Literal, Union
 from uuid import UUID
 
 from pydantic import ConfigDict, Field
+from typing_extensions import Annotated
 
-from catalystwan.models.common import AcceptRejectActionType, SequenceIpType
+from catalystwan.models.common import AcceptRejectActionType, SequenceIpType, case_insensitive_literal
 from catalystwan.models.policy.policy_definition import (
     ActionSet,
     AddressEntry,
@@ -44,10 +45,16 @@ from catalystwan.models.policy.policy_definition import (
     WeightEntry,
 )
 
+_RoutePolicySequenceTypeLiteral = Literal["vedgeRoute"]
+RoutePolicySequenceType = Annotated[
+    _RoutePolicySequenceTypeLiteral,
+    case_insensitive_literal(_RoutePolicySequenceTypeLiteral),
+]
+
 
 class RoutePolicyRuleSequence(PolicyDefinitionSequenceBase):
     model_config = ConfigDict(populate_by_name=True)
-    sequence_type: Literal["vedgeRoute"] = Field(
+    sequence_type: RoutePolicySequenceType = Field(
         default="vedgeRoute", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     base_action: AcceptRejectActionType = Field(

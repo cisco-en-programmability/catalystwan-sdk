@@ -4,24 +4,26 @@ from typing import List, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from typing_extensions import Annotated
 
+from catalystwan.models.common import case_insensitive_literal
 from catalystwan.models.policy.policy import AssemblyItemBase, PolicyCreationPayload, PolicyDefinition, PolicyInfo
 from catalystwan.models.policy.policy_definition import VoicePortType
 
-VoiceAssemblyItemType = Literal[
+_VoiceAssemblyItemTypeLiteral = Literal[
     "dialPeer",
-    "dialpeer",
     "fxoPort",
-    "fxoport",
     "fxsDidPort",
-    "fxsdidport",
     "fxsPort",
-    "fxsport",
     "priIsdnPort",
-    "priisdnport",
     "srstPhoneProfile",
-    "srstphoneprofile",
 ]
+VoiceAssemblyItemType = Annotated[
+    _VoiceAssemblyItemTypeLiteral,
+    case_insensitive_literal(_VoiceAssemblyItemTypeLiteral),
+]
+_VoicePolicyTypeLiteral = Literal["feature"]
+VoicePolicyType = Annotated[_VoicePolicyTypeLiteral, case_insensitive_literal(_VoicePolicyTypeLiteral)]
 
 
 class VoiceAssemblyItem(AssemblyItemBase):
@@ -43,7 +45,7 @@ class VoicePolicyDefinition(PolicyDefinition):
 
 class VoicePolicy(PolicyCreationPayload):
     model_config = ConfigDict(populate_by_name=True)
-    policy_type: Literal["feature"] = Field(
+    policy_type: VoicePolicyType = Field(
         default="feature", serialization_alias="policyType", validation_alias="policyType"
     )
     policy_definition: VoicePolicyDefinition = Field(

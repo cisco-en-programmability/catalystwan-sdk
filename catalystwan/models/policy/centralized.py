@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing_extensions import Annotated
 
-from catalystwan.models.common import case_insensitive_discriminator
+from catalystwan.models.common import case_insensitive_discriminator, case_insensitive_literal
 from catalystwan.models.policy.policy import (
     AssemblyItemBase,
     PolicyCreationPayload,
@@ -26,6 +26,11 @@ TrafficDataDirection = Literal[
 ControlDirection = Literal[
     "in",
     "out",
+]
+_CentralizedPolicyTypeLiteral = Literal["feature", "cli"]
+CentralizedPolicyType = Annotated[
+    _CentralizedPolicyTypeLiteral,
+    case_insensitive_literal(_CentralizedPolicyTypeLiteral),
 ]
 
 
@@ -208,7 +213,7 @@ class CentralizedPolicyDefinition(PolicyDefinition):
 
 class CentralizedPolicy(PolicyCreationPayload):
     model_config = ConfigDict(populate_by_name=True)
-    policy_type: Literal["feature", "cli"] = Field(
+    policy_type: CentralizedPolicyType = Field(
         default="feature", serialization_alias="policyType", validation_alias="policyType"
     )
     policy_definition: Union[str, CentralizedPolicyDefinition] = Field(

@@ -19,6 +19,7 @@ from catalystwan.models.common import (
     TLOCColor,
     TrafficTargetType,
     case_insensitive_discriminator,
+    case_insensitive_literal,
 )
 from catalystwan.models.policy.policy_definition import (
     ActionSet,
@@ -146,8 +147,21 @@ class TrafficDataPolicySequenceMatch(Match):
     entries: List[TrafficDataPolicySequenceEntry] = []
 
 
+_TrafficDataPolicySequenceTypeLiteral = Literal[
+    "applicationFirewall",
+    "qos",
+    "serviceChaining",
+    "trafficEngineering",
+    "data",
+]
+TrafficDataPolicySequenceType = Annotated[
+    _TrafficDataPolicySequenceTypeLiteral,
+    case_insensitive_literal(_TrafficDataPolicySequenceTypeLiteral),
+]
+
+
 class TrafficDataPolicySequence(PolicyDefinitionSequenceBase):
-    sequence_type: Literal["applicationFirewall", "qos", "serviceChaining", "trafficEngineering", "data"] = Field(
+    sequence_type: TrafficDataPolicySequenceType = Field(
         default="data", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     base_action: AcceptDropActionType = Field(serialization_alias="baseAction", validation_alias="baseAction")

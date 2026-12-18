@@ -3,10 +3,12 @@
 from typing import Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from typing_extensions import Annotated
 
 from catalystwan.models.common import (
     SpaceSeparatedIPv4Networks,
     SpaceSeparatedIPv6Networks,
+    case_insensitive_literal,
     check_any_of_exclusive_field_sets,
     check_fields_exclusive,
 )
@@ -18,10 +20,11 @@ from catalystwan.models.policy.policy_definition import (
     VariableName,
 )
 
-SequenceIPType = Literal[
+_SequenceIPTypeLiteral = Literal[
     "ipv4",
     "ipv6",
 ]
+SequenceIPType = Annotated[_SequenceIPTypeLiteral, case_insensitive_literal(_SequenceIPTypeLiteral)]
 
 
 class SecurityGroupIPv4Definition(BaseModel):

@@ -41,6 +41,7 @@ from catalystwan.models.common import (
     TrafficCategory,
     TrafficTargetType,
     case_insensitive_discriminator,
+    case_insensitive_literal,
     check_fields_exclusive,
     str_as_str_list,
 )
@@ -72,7 +73,7 @@ PathType = Literal[
 ]
 
 
-SequenceType = Literal[
+_SequenceTypeLiteral = Literal[
     "applicationFirewall",
     "data",
     "serviceChaining",
@@ -83,13 +84,13 @@ SequenceType = Literal[
     "route",
     "acl",
     "aclv6",
-    "deviceaccesspolicy",
-    "deviceaccesspolicyv6",
+    "deviceAccessPolicy",
+    "deviceAccessPolicyv6",
     "sslDecryption",
     "vedgeRoute",
-    "vedgeroute",
     "appRoute",
 ]
+SequenceType = Annotated[_SequenceTypeLiteral, case_insensitive_literal(_SequenceTypeLiteral)]
 
 
 Optimized = Literal[
@@ -103,12 +104,13 @@ MetricType = Literal["type1", "type2"]
 
 SlaNotMetAction = Literal["strict", "fallbackToBestPath"]
 
-VoicePortType = Literal[
+_VoicePortTypeLiteral = Literal[
     "potsDialPeer",
     "sipDialPeer",
     "srstPhone",
     "voicePort",
 ]
+VoicePortType = Annotated[_VoicePortTypeLiteral, case_insensitive_literal(_VoicePortTypeLiteral)]
 
 
 class Reference(BaseModel):

@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import ConfigDict, Field
 from typing_extensions import Annotated
 
-from catalystwan.models.common import AcceptDropActionType, case_insensitive_discriminator
+from catalystwan.models.common import AcceptDropActionType, case_insensitive_discriminator, case_insensitive_literal
 from catalystwan.models.policy.policy_definition import (
     ActionSet,
     ClassMapAction,
@@ -56,6 +56,11 @@ AclIPv6PolicySequenceMatchEntry = Annotated[
     ],
     Field(discriminator="field"),
 ]
+_AclIPv6PolicySequenceTypeLiteral = Literal["aclv6"]
+AclIPv6PolicySequenceType = Annotated[
+    _AclIPv6PolicySequenceTypeLiteral,
+    case_insensitive_literal(_AclIPv6PolicySequenceTypeLiteral),
+]
 
 _AclIPv6PolicySequenceActionsUnion = Union[CountAction, LogAction, MirrorAction, ClassMapAction, PolicerAction]
 AclIPv6PolicySequenceActions = Annotated[
@@ -74,7 +79,7 @@ class AclIPv6PolicySequenceMatch(Match):
 
 
 class AclIPv6PolicySequence(PolicyDefinitionSequenceBase):
-    sequence_type: Literal["aclv6"] = Field(
+    sequence_type: AclIPv6PolicySequenceType = Field(
         default="aclv6", serialization_alias="sequenceType", validation_alias="sequenceType"
     )
     base_action: AcceptDropActionType = Field(

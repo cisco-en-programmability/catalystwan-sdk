@@ -31,6 +31,20 @@ from typing_extensions import Annotated
 from typing_extensions import Literal as ExtensionsLiteral
 
 
+def case_insensitive_literal(literal_type: Any) -> BeforeValidator:
+    if get_origin(literal_type) not in (Literal, ExtensionsLiteral):
+        raise TypeError(f"Expected a Literal type, got {literal_type!r}")
+
+    lookup = {value.casefold(): value for value in get_args(literal_type) if isinstance(value, str)}
+
+    def normalize(value: Any) -> Any:
+        if isinstance(value, str):
+            return lookup.get(value.casefold(), value)
+        return value
+
+    return BeforeValidator(normalize)
+
+
 @dataclass()
 class VersionedField:
     """
@@ -383,8 +397,10 @@ IntRangeStr = Annotated[
     BeforeValidator(int_range_str_validator),
 ]
 
-AcceptDropActionType = Literal["accept", "drop"]
-AcceptRejectActionType = Literal["accept", "reject"]
+_AcceptDropActionType = Literal["accept", "drop"]
+AcceptDropActionType = Annotated[_AcceptDropActionType, case_insensitive_literal(_AcceptDropActionType)]
+_AcceptRejectActionType = Literal["accept", "reject"]
+AcceptRejectActionType = Annotated[_AcceptRejectActionType, case_insensitive_literal(_AcceptRejectActionType)]
 DeviceAccessProtocolPort = Literal[161, 22]
 
 DestinationRegion = Literal[
@@ -620,7 +636,7 @@ OriginProtocol = Literal[
     "incomplete",
 ]
 
-ServiceType = Literal[
+_ServiceType = Literal[
     "appqoe",
     "FW",
     "IDP",
@@ -631,8 +647,9 @@ ServiceType = Literal[
     "netsvc4",
     "netsvc5",
 ]
+ServiceType = Annotated[_ServiceType, case_insensitive_literal(_ServiceType)]
 
-ServiceChainNumber = Literal[
+_ServiceChainNumber = Literal[
     "SC1",
     "SC2",
     "SC3",
@@ -650,12 +667,7 @@ ServiceChainNumber = Literal[
     "SC15",
     "SC16",
 ]
-
-SequenceIpType = Literal[
-    "ipv4",
-    "ipv6",
-    "all",
-]
+ServiceChainNumber = Annotated[_ServiceChainNumber, case_insensitive_literal(_ServiceChainNumber)]
 
 TLOCActionType = Literal[
     "strict",
@@ -2120,3 +2132,7 @@ def case_insensitive_discriminator(field: str, union_type: Any) -> BeforeValidat
         return value
 
     return BeforeValidator(normalize)
+
+
+_SequenceIpType = Literal["ipv4", "ipv6", "all"]
+SequenceIpType = Annotated[_SequenceIpType, case_insensitive_literal(_SequenceIpType)]

@@ -62,8 +62,8 @@ class MatchEntries(BaseModel):
 class Sequence(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True, validate_assignment=True)
 
-    base_action: Union[Global[AcceptDropActionType], Default[Literal[AcceptDropActionType]]] = Field(
-        default=Default[Literal[AcceptDropActionType]](value="accept"),
+    base_action: Union[Global[AcceptDropActionType], Default[AcceptDropActionType]] = Field(
+        default=Default[AcceptDropActionType](value="accept"),
         validation_alias="baseAction",
         serialization_alias="baseAction",
     )
